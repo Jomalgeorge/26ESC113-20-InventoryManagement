@@ -1,18 +1,28 @@
-#include <stdio.h>
-#define MAX 100
 
-int main()
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+#define MAX 100
+#define NAME_LENGTH 50
+
+int main(void)
 {
-    char names[MAX][50];
+    char names[MAX][NAME_LENGTH];
     int quantity[MAX];
     float price[MAX];
 
     int count = 0;
-    int choice, sno, add, i;
+    int choice, sno, add, i, j;
+    int duplicate;
+    int ch;
+    float itemValue, totalValue;
 
     do
     {
-        printf("\n===== INVENTORY MANAGEMENT =====\n");
+        printf("\n====================================\n");
+        printf("       INVENTORY MANAGEMENT\n");
+        printf("====================================\n");
         printf("1. Add item\n");
         printf("2. View all items\n");
         printf("3. Add stock\n");
@@ -21,11 +31,9 @@ int main()
 
         if (scanf("%d", &choice) != 1)
         {
-            printf("Invalid input. Try again.\n");
+            printf("Invalid input. Please enter a number.\n");
 
-            int ch;
             while ((ch = getchar()) != '\n' && ch != EOF);
-
             continue;
         }
 
@@ -40,26 +48,44 @@ int main()
                 printf("Enter item name: ");
                 scanf(" %49[^\n]", names[count]);
 
-                printf("Enter quantity: ");
-                if (scanf("%d", &quantity[count]) != 1 ||
-                    quantity[count] < 0)
+                duplicate = 0;
+
+                for (i = 0; i < count; i++)
                 {
-                    printf("Invalid quantity.\n");
-                    while (getchar() != '\n');
-                    continue;
+                    if (strcasecmp(names[i], names[count]) == 0)
+                    {
+                        duplicate = 1;
+                        break;
+                    }
                 }
 
-                printf("Enter price: ");
-                if (scanf("%f", &price[count]) != 1 ||
-                    price[count] < 0)
+                if (duplicate)
                 {
-                    printf("Invalid price.\n");
-                    while (getchar() != '\n');
-                    continue;
+                    printf("Item already exists. Duplicate names are not allowed.\n");
                 }
+                else
+                {
+                    printf("Enter quantity: ");
 
-                count++;
-                printf("Item added successfully.\n");
+                    if (scanf("%d", &quantity[count]) != 1 || quantity[count] < 0)
+                    {
+                        printf("Invalid quantity. Enter a non-negative number.\n");
+                        while ((ch = getchar()) != '\n' && ch != EOF);
+                        continue;
+                    }
+
+                    printf("Enter price: ");
+
+                    if (scanf("%f", &price[count]) != 1 || price[count] < 0)
+                    {
+                        printf("Invalid price. Enter a non-negative value.\n");
+                        while ((ch = getchar()) != '\n' && ch != EOF);
+                        continue;
+                    }
+
+                    count++;
+                    printf("Item added successfully.\n");
+                }
             }
         }
 
@@ -71,15 +97,26 @@ int main()
             }
             else
             {
-                printf("\nS.No. %-20s %-10s %-10s\n",
-                       "Name", "Quantity", "Price");
+                totalValue = 0;
+
+                printf("\n");
+                printf("---------------------------------------------------------------\n");
+                printf("%-6s %-18s %-10s %-10s %-12s\n",
+                       "S.No.", "Item Name", "Quantity", "Price", "Value");
+                printf("---------------------------------------------------------------\n");
 
                 for (i = 0; i < count; i++)
                 {
-                    printf("%-6d %-20s %-10d %-10.2f\n",
-                           i + 1, names[i],
-                           quantity[i], price[i]);
+                    itemValue = quantity[i] * price[i];
+                    totalValue += itemValue;
+
+                    printf("%-6d %-18s %-10d %-10.2f %-12.2f\n",
+                           i + 1, names[i], quantity[i], price[i], itemValue);
                 }
+
+                printf("---------------------------------------------------------------\n");
+                printf("Total Stock Value: Rs. %.2f\n", totalValue);
+                printf("---------------------------------------------------------------\n");
             }
         }
 
@@ -96,7 +133,7 @@ int main()
                 if (scanf("%d", &sno) != 1)
                 {
                     printf("Invalid S.No.\n");
-                    while (getchar() != '\n');
+                    while ((ch = getchar()) != '\n' && ch != EOF);
                     continue;
                 }
 
@@ -110,16 +147,16 @@ int main()
 
                     if (scanf("%d", &add) != 1 || add <= 0)
                     {
-                        printf("Quantity must be positive.\n");
-                        while (getchar() != '\n');
+                        printf("Quantity must be a positive number.\n");
+                        while ((ch = getchar()) != '\n' && ch != EOF);
                         continue;
                     }
 
                     quantity[sno - 1] += add;
 
-                    printf("Stock updated. New quantity of %s: %d\n",
-                           names[sno - 1],
-                           quantity[sno - 1]);
+                    printf("Stock updated successfully.\n");
+                    printf("New quantity of %s: %d\n",
+                           names[sno - 1], quantity[sno - 1]);
                 }
             }
         }
@@ -131,7 +168,7 @@ int main()
 
         else
         {
-            printf("Invalid choice. Try again.\n");
+            printf("Invalid choice. Please try again.\n");
         }
 
     } while (choice != 4);
